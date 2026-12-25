@@ -32,8 +32,11 @@ vec3 applyFog( vec3 c ) {
  #endif
  float low = exp( - max( vFogW.y - uFogHeight.x, 0.0 ) / max( uFogHeight.y, 0.01 ) ) * uFogHeight.z;
  f = clamp( f + low * smoothstep( 4.0, 26.0, vFogDepth ), 0.0, 1.0 );
- vec3 v = normalize( vFogW - cameraPosition );
- return mix( c, fogColor + uFogTint * pow( max( dot( v, uFogDir ), 0.0 ), 6.0 ), f );
+ vec3 v = normalize( vFogW - cameraPosition ), fc = fogColor;
+ #ifdef TONE_MAPPING
+  fc = mix( fc / 12.92, pow( ( fc + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, fc ) ); /* drawing straight to the screen, three.js supplies this colour already sRGB encoded */
+ #endif
+ return mix( c, fc + uFogTint * pow( max( dot( v, uFogDir ), 0.0 ), 6.0 ), f );
 }
 #endif`;
 C.fog_fragment = '';
