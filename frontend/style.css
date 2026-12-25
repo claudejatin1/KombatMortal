@@ -115,7 +115,7 @@ div.big.ultname, div.big.finname { place-content: end start; padding: 0 0 17vh c
 @media (max-height: 340px) { .menu .brand { width: 34vw; } .mi { min-height: 32px; } } @media (min-width: 1000px) { .notes { top: 54%; } } @media (prefers-reduced-motion: reduce) { .mi, .screen, .art img { animation-duration: .01s; } }
 .touching .notes { top: 44%; } .touching .combo { top: 19%; font-size: 90%; } .touching .combo b { font-size: clamp(30px, calc(var(--u) * 11), 72px); } .touch.dimmed { opacity: .10; } .touch { transition: opacity .3s; } .hud .skiphint { position: absolute; right: calc(18px + var(--sr)); bottom: calc(14px + var(--sb)); font-size: var(--f1); color: #cfc6b8; opacity: 0; transition: opacity .4s; text-shadow: 0 1px 4px #000; } .hud .skiphint.on { opacity: .8; }
 .art { pointer-events: none; } .sel .mid, .room .mid { position: relative; z-index: 1; }
-.room .art, .vs .art { position: relative; min-height: 0; min-width: 0; } .room .art img { height: 84vh; bottom: -4vh; } .room .art { overflow: hidden; } .room .art .who h3 { font-size: clamp(18px, calc(var(--u) * 6), 38px); } .room .acts { min-height: 48px; }
+.room .art, .vs .art { position: relative; min-height: 0; min-width: 0; } .room .art img { height: 84vh; top: -1vh; bottom: auto; } .room .art { overflow: hidden; } .room .art .who h3 { font-size: clamp(18px, calc(var(--u) * 6), 38px); } .room .acts { min-height: 48px; }
 .result .box { max-height: calc(100vh - 20px); overflow: auto; touch-action: pan-y; } @media (max-height: 420px) { .result h2 { font-size: 40px; } .result .box { gap: 7px; } .tbl { gap: 1px 14px; } }
 
 /* keyboard and controller guide during fights */

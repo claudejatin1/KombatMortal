@@ -3,6 +3,8 @@
 An original cinematic 3D fighting game that runs in the browser on Android, iPhone and desktop. Eight fighters, six arenas, an eight-chapter story, and real-time online duels between two devices.
 
 
+![Masaru and Rhakor trade a blade wave and a fireball in the temple courtyard](docs/cover.jpg)
+
 **Play now:** https://dreadoath.onrender.com or https://claudejatin1.github.io/KombatMortal/
 
 ## Put it online (about five minutes, free)
