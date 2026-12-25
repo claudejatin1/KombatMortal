@@ -3,6 +3,8 @@
 An original cinematic 3D fighting game that runs in the browser on Android, iPhone and desktop. Eight fighters, six arenas, an eight-chapter story, and real-time online duels between two devices.
 
 
+**Play now:** https://dreadoath.onrender.com or https://claudejatin1.github.io/KombatMortal/
+
 ## Put it online (about five minutes, free)
 
 Online play needs a small server that both phones can reach. The included `render.yaml` sets one up on Render's free plan, and that server also serves the game page.
@@ -34,13 +36,11 @@ npm start            # http://localhost:3000
 
 With Docker: `docker build -t dreadoath . && docker run -p 3000:3000 dreadoath`
 
-### Game page on GitHub Pages, server elsewhere
+### GitHub Pages
 
-1. Repository Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`.
-2. Put your server's address in `frontend/config.js`: `window.DREADOATH_SERVER = 'wss://dreadoath.onrender.com';`
-3. Optional: set `ALLOWED_ORIGINS=https://claudejatin1.github.io` on the server, so only your page can connect.
+The game page also runs at **https://claudejatin1.github.io/KombatMortal/**. Pages cannot host matches, so `frontend/config.js` points that copy at the Render server. If your server's address changes, change it there.
 
-Everything except online play works on Pages without any server.
+People on the Pages copy and people on the Render address can play each other. To allow only your own pages to connect, set `ALLOWED_ORIGINS=https://claudejatin1.github.io` on the server.
 
 ## Play on one Wi-Fi network
 
@@ -54,18 +54,30 @@ Run `npm install && npm start` on a computer, find its local address (such as `1
 
 ## Controls
 
-| Action | Touch | Player 1 keys | Player 2 keys | Controller |
-| --- | --- | --- | --- | --- |
-| Move, jump, crouch | Left stick | W A S D | Arrows | D-pad or left stick |
-| Light / heavy punch | LP / HP | U / I | Num 4 / 5 | X / Y |
-| Light / heavy kick | LK / HK | J / K | Num 1 / 2 | A / B |
-| Block (tap just before a hit to parry) | BLOCK | L | Num 3 | RT |
-| Special (changes with toward, down, away) | SPECIAL | O | Num 6 | RB |
-| Grab | GRAB | P | Num + | LB |
-| Ultimate, with full energy | ULT | Space | Num 0 | LT |
-| Dash | Flick the stick | Tap twice | Tap twice | Tap twice |
+**On a PC** the keys show at the bottom of the screen during a fight and light up as you press them. Press H to hide them.
 
-Keys can be changed, and touch buttons can be moved and resized, in Settings → Controls. Every fighter's move list is in the pause menu.
+| Action | Keyboard | Also works | Touch | Controller |
+| --- | --- | --- | --- | --- |
+| Move, jump, crouch | W A S D | Arrow keys | Left stick | Left stick or D-pad |
+| Light punch | U | Left click | LP | X |
+| Heavy punch | I | Right click | HP | Y |
+| Light kick | J | Q | LK | A |
+| Heavy kick | K | E | HK | B |
+| Block (tap just before a hit to parry) | L | C | BLOCK | RT |
+| Special (changes with toward, down, away) | O | F, wheel click | SPECIAL | RB |
+| Grab | P | G | GRAB | LB |
+| Ultimate, with full energy | Space | R | ULT | LT |
+| Dash | Tap a direction twice | | Flick the stick | Tap twice |
+| Pause | Esc | | Pause button | Start |
+
+**Two players on one keyboard**, no number pad needed:
+
+| | Move | Light, heavy punch | Light, heavy kick | Block | Special | Grab | Ultimate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Left side | W A S D | G, H | B, N | V | Y | T | Space |
+| Right side | Arrow keys | K, L | , . | M | O | I | Enter |
+
+Everything is listed under **Controls** in the main menu. Keys can be changed, and touch buttons moved and resized, in Settings → Controls. Every fighter's move list is in the pause menu.
 
 ## What is in the game
 

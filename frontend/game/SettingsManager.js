@@ -11,6 +11,7 @@ export const PRESETS = {
   ultra:  { resolution: 1440, scale: 1.0, textures: 3, shadows: 3, aa: 'msaa4', particles: 3, lighting: 3, post: 3, reflections: 2, cloth: 2 },
 };
 export const DEFAULTS = {
+  keyGuide: true,
   preset: 'auto', ...PRESETS.medium, dynamic: true, vsync: true, fpsCap: 60, showFps: false,
   master: 0.9, music: 0.55, sfx: 0.9, voice: 0.9, speech: true, haptics: true,
   violence: 'stylized',                 // off | stylized | full
