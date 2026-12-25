@@ -153,7 +153,7 @@ const add = (q, k, j, v) => { q[IX[k] + j] += v; };
 const HURT = { 1: 'r1', 2: 'r2', 3: 'r3', 4: 'r4', 5: 'r1', 6: 'r4', 7: 'r7', 9: 'r9', 10: 'r10', 11: 'r2', 12: 'r7', 13: 'r2' };
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 export class Animator {
-  constructor(id, clips, idle, data) { this.id = id; this.C = clips; this.idle = idle; this.D = data; this.out = Float32Array.from(clips.stance); this.from = Float32Array.from(clips.stance); this.cur = new Float32Array(N); this.key = ''; this.bt = 1; this.bd = 1; this.time = Math.random() * 10; this.walk = 0; this.lastX = 0; this.w = 0; this.blinkT = 2; this.hold = null; this.flipper = ['veska', 'bodhan', 'oyara'].includes(id); this.talk = 0; this.act = null; }
+  constructor(id, clips, idle, data) { this.id = id; this.C = clips; this.idle = idle; this.D = data; this.out = Float32Array.from(clips.stance); this.from = Float32Array.from(clips.stance); this.cur = new Float32Array(N); this.key = ''; this.bt = 1; this.bd = 1; this.time = Math.random() * 10; this.walk = 0; this.lastX = 0; this.w = 0; this.blinkT = 2; this.hold = null; this.flipper = ['veska', 'bodhan', 'oyara'].includes(id); this.talk = 0; this.act = null; this.emo = null; this.ec = { angry: 0, smile: 0, pain: 0, blink: 0, jaw: 0 }; this.gaze = null; this.gz = [0, 0]; }
   /** play a named clip outside the simulation (cutscenes, menus). t0 allows starting part way in */
   play(name, o = {}) { this.act = { name, t: o.t || 0, speed: o.speed ?? 1, once: o.once, blend: o.blend ?? .25, k: (this.act?.k || 0) + 1 }; }
   stop() { this.act = null; }
@@ -199,6 +199,8 @@ export class Animator {
     if (this.bt < 1) { this.bt = Math.min(1, this.bt + dt / this.bd); lerpP(this.out, this.from, q, sm(this.bt)); } else this.out.set(q);
     // involuntary blinking and speech
     this.blinkT -= dt; if (this.blinkT < 0) { if (this.blinkT < -.13) this.blinkT = 1.6 + Math.random() * 3.4; this.out[IX.blink] = Math.max(this.out[IX.blink], Math.sin(Math.min(1, -this.blinkT / .13) * Math.PI)); }
+    // cutscene acting: held expressions and where the head is looking
+    if (this.act || !p) { const k = Math.min(1, dt * 5); for (const e in this.ec) { this.ec[e] += ((this.emo?.[e] || 0) - this.ec[e]) * k; if (this.ec[e] > .01) this.out[IX[e]] = Math.max(this.out[IX[e]], this.ec[e]); } const g = this.gaze || [0, 0]; this.gz[0] += (g[0] - this.gz[0]) * k; this.gz[1] += (g[1] - this.gz[1]) * k; this.out[IX.hd] += this.gz[0]; this.out[IX.hd + 1] += this.gz[1]; }
     if (this.talk > 0) { this.talk -= dt; const t = this.time * 13; this.out[IX.jaw] = Math.max(this.out[IX.jaw], clamp01(.24 + .30 * Math.sin(t) + .22 * Math.sin(t * 1.73 + 1) + .14 * Math.sin(t * 2.9))); }
     return this.out;
   }

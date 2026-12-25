@@ -4,3 +4,6 @@ node_modules/
 .env
 /tmp/
 coverage/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DREADOATH — The Last Warrior</title>
+<meta name="description" content="A cinematic 3D fighting game for the browser. Eight original fighters, a full story campaign and real-time online duels.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="theme-color" content="#07080d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dreadoath">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/ui/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/ui/icon-180.png">
+<link rel="preload" href="assets/ui/fonts/cardo-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/ui/fonts/fira-500.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+</head>
+<body>
+<canvas id="stage" aria-label="Game view"></canvas>
+<div id="ui"></div>
+<div id="boot"><img src="assets/ui/logo.svg" alt="Dreadoath" width="640" height="110"><p id="bootmsg">Waking the seven clans</p><div class="bar"><i id="bootbar"></i></div></div>
+<div id="rotate"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="42" rx="4"/><path d="M50 40a22 22 0 0 1-22 18M28 58l5-5M28 58l5 4"/></svg><p>Turn your phone sideways to fight</p></div>
+<noscript><p style="color:#fff;padding:2rem;font-family:sans-serif">Dreadoath needs JavaScript and WebGL.</p></noscript>
+<script src="config.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

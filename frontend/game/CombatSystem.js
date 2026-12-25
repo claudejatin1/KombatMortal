@@ -99,7 +99,7 @@ export class Match {
     dmg = Math.max(1, Math.round(dmg)); this.damage(src, p, dmg); p.combo++; p.cdmg += dmg; src.maxCombo = Math.max(src.maxCombo, p.combo); src.meter = Math.min(METER_MAX, src.meter + (dmg * 0.27 + 3) * (src.mods.meter || 1)); p.meter = Math.min(METER_MAX, p.meter + dmg * 0.16);
     const stop = (m.stop ?? 6) + (chs ? 3 : 0); p.stop = stop; if (!isProj) src.stop = stop; p.face = -dir; p.react = m.react || 1; p.dz += dmg * (n ? 0.75 : 1);
     const air = p.y > 0.02 || p.st === S.AIRHIT, lift = m.lift || 0; let hs = Math.max(11, (m.hs || 16) - Math.max(0, n - 4) * 2) + (chs ? 5 : 0);
-    if (air || lift > 0) { const k = Math.pow(0.92, p.jug); setState(p, S.AIRHIT, 1); p.react = m.react || 5; p.jug++; p.air = m.spike && air ? 0 : p.air & 2; p.vy = m.spike && air ? -9 : Math.max(lift * k, air ? 3.3 * k : 0) * (0.6 + 0.4 * weight); p.vx = dir * (m.kb || 1.5) * (air && !lift ? 0.8 : 1) * weight; if (p.y <= 0) p.y = 0.03; }
+    if (air || lift > 0) { let k = 1; for (let j = 0; j < p.jug; j++) k *= 0.92; /* no Math.pow: every browser must agree to the last bit */ setState(p, S.AIRHIT, 1); p.react = m.react || 5; p.jug++; p.air = m.spike && air ? 0 : p.air & 2; p.vy = m.spike && air ? -9 : Math.max(lift * k, air ? 3.3 * k : 0) * (0.6 + 0.4 * weight); p.vx = dir * (m.kb || 1.5) * (air && !lift ? 0.8 : 1) * weight; if (p.y <= 0) p.y = 0.03; }
     else {
       setState(p, S.HIT, hs); p.react = m.react || 1; p.vx = dir * (m.kb || 1.5) * weight; if (cornered(p) && !isProj) src.vx = -dir * (m.kb || 2) * 0.8;
       if (p.dz >= 330 && this.ph === PH.FIGHT) { setState(p, S.DIZZY, 96); p.dz = 0; this.emit('dizzy', p, {}); }
