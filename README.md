@@ -19,6 +19,8 @@ Online play needs a small server that both phones can reach. The included `rende
 
 **Play a friend:** Online → Create room → Invite, and send the link. When both of you have picked a fighter and pressed Ready, the match starts.
 
+**Trouble connecting?** Open `/nettest.html` on the same address, for example https://dreadoath.onrender.com/nettest.html. It tests the server from your device and says which step fails.
+
 Good to know:
 
 - A free Render service goes to sleep after 15 minutes without visitors. The next visit wakes it, which takes about a minute.
