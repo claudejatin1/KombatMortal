@@ -7,6 +7,8 @@ export const fogUniforms = {
   uFogTint: { value: new THREE.Color(0, 0, 0) },            // in-scattering colour towards uFogDir
   uFogDir: { value: new THREE.Vector3(0, 0.2, -1).normalize() },
 };
+// soft frontal light that only touches fighters, so faces stay readable in dark arenas
+export const stageLight = { uFill: { value: new THREE.Color(0.30, 0.30, 0.34) }, uFillDir: { value: new THREE.Vector3(0.3, 0.45, 0.85).normalize() } };
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = `#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif`;
 C.fog_vertex = `#ifdef USE_FOG\n vFogDepth = - mvPosition.z; vFogW = ( inverse( viewMatrix ) * mvPosition ).xyz;\n#endif`;
@@ -47,7 +49,7 @@ export function fighterUniforms(glow = '#ffffff') {
   };
 }
 const FX_PARS = `
-uniform vec3 uGlow; uniform float uGlowPow; uniform vec3 uFlash; uniform vec4 uFx; uniform float uTime; uniform vec3 uRim; uniform float uRimPow; uniform float uWet;
+uniform vec3 uFill; uniform vec3 uFillDir; uniform vec3 uGlow; uniform float uGlowPow; uniform vec3 uFlash; uniform vec4 uFx; uniform float uTime; uniform vec3 uRim; uniform float uRimPow; uniform float uWet;
 varying vec3 vLocal;
 float hash3( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float vnoise( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
@@ -57,6 +59,7 @@ float vnoise( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 
 // applied just before output: status effects + fresnel rim so silhouettes always read against dark arenas
 const FX_APPLY = `
  { vec3 fxV = normalize( vViewPosition ); float fr = pow( 1.0 - saturate( dot( fxV, normal ) ), 3.0 );
+ outgoingLight += diffuseColor.rgb * uFill * ( 0.30 + 0.70 * saturate( dot( normal, uFillDir ) * 0.65 + 0.35 ) ) * vTint.a;
  outgoingLight += uRim * uRimPow * fr * FX_RIM * smoothstep( -0.35, 0.6, normal.y + 0.25 * abs( normal.x ) );
  #ifdef FX_FULL
  if ( uFx.y > 0.0 ) { float ic = vnoise( vLocal * 14.0 ) * 0.6 + vnoise( vLocal * 43.0 ) * 0.4; float k = smoothstep( 1.0 - uFx.y, 1.15 - uFx.y, ic + 0.15 ); outgoingLight = mix( outgoingLight, vec3( 0.32, 0.58, 0.78 ) * ( 0.35 + dot( outgoingLight, vec3( 0.6 ) ) ) + vec3( 0.7, 0.9, 1.0 ) * fr * 1.6, k * 0.85 ); }
@@ -67,7 +70,7 @@ const FX_APPLY = `
  outgoingLight += uFlash; }
 `;
 function patchCommon(s, u, rim) {
-  Object.assign(s.uniforms, fogUniforms, u);
+  Object.assign(s.uniforms, fogUniforms, stageLight, u);
   s.vertexShader = rep(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vLocal;');
   s.vertexShader = rep(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\n vLocal = position;');
   s.fragmentShader = rep(s.fragmentShader, '#include <common>', `#include <common>\n#define FX_RIM ${rim.toFixed(2)}\n${FX_PARS}`);
@@ -78,7 +81,7 @@ const AO_APPLY = `
  float bakedAO = vTint.a; float aoI = bakedAO * bakedAO;
  reflectedLight.indirectDiffuse *= computeMultiBounceOcclusion( aoI, material.diffuseContribution );
  reflectedLight.indirectSpecular *= computeSpecularOcclusion( saturate( dot( geometryNormal, geometryViewDir ) ), aoI, material.roughness );
- float aoD = mix( 1.0, bakedAO, 0.55 ); reflectedLight.directDiffuse *= aoD; reflectedLight.directSpecular *= aoD;
+ float aoD = mix( 1.0, bakedAO, 0.55 ); reflectedLight.directDiffuse *= aoD; reflectedLight.directSpecular = min( reflectedLight.directSpecular * aoD, vec3( 3.2 ) );
 `;
 const TINT_V = ['#include <common>', '#include <common>\nattribute vec4 tint; attribute vec4 gear; varying vec4 vTint; varying vec4 vGear;'];
 const TINT_V2 = ['#include <begin_vertex>', '#include <begin_vertex>\n vTint = vec4( tint.rgb * tint.rgb, tint.a ); vGear = vec4( gear.x, gear.yzw / 255.0 );'];
@@ -138,7 +141,7 @@ export function gearMaterial(lib, u, q = {}) {
     s.fragmentShader = rep(s.fragmentShader, '#include <map_fragment>', `
       float layer = floor( vGear.x + 0.5 ); vec4 ga = texture( libA, vec3( vUv, layer ) ); vec4 gb = texture( libB, vec3( vUv, layer ) );
       vec3 gearTint = mix( vec3( dot( vTint.rgb, vec3( 0.35, 0.5, 0.15 ) ) ), vTint.rgb, uGearTint.w ) * uGearTint.rgb; diffuseColor.rgb *= gearTint * ga.rgb * ga.rgb * 2.0;`);
-    s.fragmentShader = rep(s.fragmentShader, '#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gb.b * vGear.z * 1.25 - uWet * 0.12, 0.06, 1.0 );');
+    s.fragmentShader = rep(s.fragmentShader, '#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( gb.b * vGear.z * 1.25 - uWet * 0.12, 0.17, 1.0 );');
     s.fragmentShader = rep(s.fragmentShader, '#include <metalnessmap_fragment>', 'float metalnessFactor = gb.a;');
     s.fragmentShader = rep(s.fragmentShader, '#include <normal_fragment_maps>', 'vec3 gn = vec3( gb.rg * 2.0 - 1.0, 0.0 ); gn.z = sqrt( max( 0.05, 1.0 - dot( gn.xy, gn.xy ) ) ); normal = normalize( gearFrame( - vViewPosition, normal, vUv ) * gn );');
     s.fragmentShader = rep(s.fragmentShader, '#include <emissivemap_fragment>', `float isGem = step( 18.5, layer ) * step( layer, 19.5 ); float gNV = saturate( dot( normal, normalize( vViewPosition ) ) ); totalEmissiveRadiance += mix( uGlow, uGlow * uGlow, 0.4 ) * vGear.y * ga.a * uGlowPow * ( 1.7 + 0.5 * sin( uTime * 2.6 + vLocal.y * 5.0 ) ) * mix( 1.0, 0.30 + 1.0 * gNV * gNV * gNV, isGem );`);

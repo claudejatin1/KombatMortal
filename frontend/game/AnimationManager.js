@@ -162,6 +162,7 @@ export class Animator {
   update(p, foe, alpha, dt) {
     const C = this.C, q = this.cur, f = p ? p.f + (p.stop > 0 ? 0 : alpha) : 0; this.time += dt; let bl = .10;
     if (this.act) { const a = this.act, c = C[a.name] || C.talk; a.t += dt * 60 * a.speed; const end = c.keys[c.keys.length - 1].t; this.go('act' + a.name + a.k, a.blend); sample(c, c.loop ? a.t : Math.min(a.t, end), q, 0); this.breathe(q, .8); }
+    else if (!p) { this.go('idle', .2); q.set(C.stance); this.breathe(q, 1); }
     else switch (p.st) {
       case S.IDLE: this.go('idle', .14); q.set(C.stance); this.breathe(q, 1); break;
       case S.WALKF: case S.WALKB: this.go('walk' + p.st, .12); q.set(C.stance); this.breathe(q, .5); this.steps(q, p, dt); break;

@@ -130,9 +130,6 @@ def masaru():
         for i, a in enumerate((-40, 0, 40)): g = K.wrapgrid(A, B, [1, 0, .12 if sd == 'r' else -.12], a - 19, a + 19, 9, 14, off=lambda p, q: .010 + .008 * np.cos((p - .5) * np.pi), v0=.13, v1=.86, sm=1.6, parts=K.parts_of(f'calf_{sd}')); K.shell(g, 'steel', '#3d3740', lambda p, q: .5 - np.abs(p - .5) - .3 * ss(.86, 1, q) - .3 * ss(.14, 0, q), .005, .16, only=[f'calf_{sd}'], trim=dict(r=.0028, layer='gold', tint=DGOLD, sides=4, it=1))
         for t in (.28, .74): K.limbring(f'calf_{sd}', t, .022, thick=.008, layer='worn', tint='#3a1114', only=[f'calf_{sd}'])
         k = H.head(f'calf_{sd}'); g = K.ellipsoid(k + [.022 * u, .01 * u, 0], [[1, .12, 0], [0, 0, 1.], [-.12, 1, 0]], (.060, .062, .074), 4, 74, 0, 360, 25, 7); K.shell(g, 'filigree', '#5b4420', None, .006, .12, only=[f'calf_{sd}', f'thigh_{sd}'], trim=dict(r=.004, layer='gold', tint=DGOLD, it=0))
-    # neck cord with a crimson magatama
-    c = H.head('neck_01') + [0, -.005 * u, 0]; 
-    K.belt(c + [.02 * u, -.03 * u, 0], [-.55, 1, 0], .010, .007, 'cord', '#1a1216', .03, seg=48, only=['spine_03', 'neck_01'], surf=False, parts=(0, 1)); q = K.last['X'][2][np.argmax(K.last['X'][2][:, 0])]; K.ball(q + [.006, -.022 * u, 0], .015 * u, 'gem', '#ff2a3c', None, 12, 8, (.5, 1.2, .9), glow=.9, only=['spine_03'])
     # scabbard at the left hip
     s0 = np.array([K.cx + .10 * u, y + .02 * u, -.205 * u]); d = nrm(np.array([-.78, -.30, -.16])); P = np.array([s0 + d * t * .80 * u + np.array([0, 1, 0]) * .055 * u * (2 * t - 1) ** 2 for t in np.linspace(-.12, 1, 22)]); K.sweep(P, [0, 0, 1.], .0185 * u, 'leather', '#1a0608', .14, 10, flat=.62, bind='pelvis', rough=.35)
     for t in (0, 5, 21): K.sweep(P[max(0, t - 1):t + 2] if t < 21 else P[-3:], [0, 0, 1.], .0215 * u, 'filigree', GOLD, .06, 10, flat=.66, bind='pelvis')
