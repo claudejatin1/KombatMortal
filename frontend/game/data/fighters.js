@@ -56,7 +56,7 @@ export const ROSTER = {
   masaru: F({
     name: 'MASARU', title: 'The Blood Ronin', clan: 'No clan', style: 'Two-handed iaido', glow: '#ff2233', color: '#b3192a', weapon: 'katana',
     bio: 'He woke on an altar with no memory and a blade that whispers in his own voice.', quote: 'The sword remembers. That is enough.',
-    stats: { hp: 1000, str: 1.02, spd: 1.03, def: 1.0 }, bulk: 1.0, voice: { pitch: 0.92, type: 'male' }, view: { power: 7, speed: 7, defense: 6, range: 8 },
+    stats: { hp: 1000, str: 1.015, spd: 1.03, def: 1.0 }, bulk: 1.0, voice: { pitch: 0.92, type: 'male' }, view: { power: 7, speed: 7, defense: 6, range: 8 },
     n: { lp: { reach: 1.25, su: 6 }, lp2: { reach: 1.3 }, lp3: { reach: 1.5 }, hp: { reach: 1.65, su: 11, dmg: 66 }, hp2: { reach: 1.7, dmg: 70 }, hk: { reach: 1.35 }, dhp: { reach: 1.2 }, dhk: { reach: 1.55 }, fhp: { reach: 1.6 }, ahp: { reach: 1.4 } },
     s: [
       { name: 'Crimson Crescent', su: 17, ac: 2, re: 24, cd: 70, proj: [[17, 'crescent']] },
@@ -70,7 +70,7 @@ export const ROSTER = {
   veska: F({
     name: 'VESKA', title: 'The Shadow Assassin', clan: 'Hollow Veil', style: 'Twin blades and misdirection', glow: '#a24bff', color: '#6d2bb8', weapon: 'daggers',
     bio: 'Heir of the clan that was carved out of history. She trades in secrets, and she keeps the worst ones.', quote: 'You were dead before you saw me.',
-    stats: { hp: 950, str: 1.08, spd: 1.16, def: 1.03 }, bulk: 0.92, voice: { pitch: 1.45, type: 'female' }, view: { power: 5, speed: 10, defense: 4, range: 5 },
+    stats: { hp: 950, str: 1.17, spd: 1.16, def: 1.09 }, bulk: 0.92, voice: { pitch: 1.45, type: 'female' }, view: { power: 5, speed: 10, defense: 4, range: 5 },
     n: { lp: { su: 4, re: 7, dmg: 22 }, lp2: { su: 4, dmg: 22 }, lp3: { su: 7, dmg: 42, multi: [0, 5] }, hp: { su: 9, dmg: 54 }, hk: { su: 12, reach: 1.45 }, dhk: { su: 9 }, dhp: { su: 7 }, alk: { reach: 1.2 } },
     s: [
       { name: 'Veil Kunai', su: 12, ac: 8, re: 18, cd: 60, proj: [[12, 'kunai'], [19, 'kunai', { y: 1.05 }]], air: 2 },
@@ -96,7 +96,7 @@ export const ROSTER = {
   bodhan: F({
     name: 'BODHAN', title: 'The Thunder Monk', clan: 'Order of the Seventh Drum', style: 'Open-palm storm forms', glow: '#5c94ff', color: '#2f64d6', weapon: 'palms',
     bio: 'Keeper of the temple and the last teacher of the old forms. His silence hides a hundred-year-old crime.', quote: 'Listen. The storm is only a voice.',
-    stats: { hp: 1000, str: 1.06, spd: 1.06, def: 1.06 }, bulk: 1.0, voice: { pitch: 0.82, type: 'male' }, view: { power: 6, speed: 8, defense: 7, range: 7 },
+    stats: { hp: 1000, str: 1.1, spd: 1.06, def: 1.09 }, bulk: 1.0, voice: { pitch: 0.82, type: 'male' }, view: { power: 6, speed: 8, defense: 7, range: 7 },
     n: { lk: { reach: 1.3, su: 6 }, lk2: { reach: 1.35 }, hk: { reach: 1.5 }, lp3: { react: R.GUT }, hp: { react: R.GUT, h: 1.15 }, hp2: { react: R.BLOW }, dhk: { reach: 1.5 } },
     s: [
       { name: 'Voice of the Storm', su: 14, ac: 2, re: 25, cd: 110, proj: [[14, 'bolt']] },
@@ -110,7 +110,7 @@ export const ROSTER = {
   durgan: F({
     name: 'DURGAN', title: 'The Iron Titan', clan: 'Crucible of Iron', style: 'Siege wrestling', glow: '#22e6ff', color: '#0e8aa6', weapon: 'gauntlets',
     bio: 'He rebuilt his broken body with the machines of the First Age. What is left of the man is mostly grief.', quote: 'I have been struck by falling walls. Try harder.',
-    stats: { hp: 1120, str: 0.95, spd: 0.84, def: 0.99 }, bulk: 1.24, voice: { pitch: 0.55, type: 'male' }, view: { power: 10, speed: 3, defense: 10, range: 6 },
+    stats: { hp: 1120, str: 0.88, spd: 0.84, def: 0.94 }, bulk: 1.24, voice: { pitch: 0.55, type: 'male' }, view: { power: 10, speed: 3, defense: 10, range: 6 },
     n: { lp: { su: 7, dmg: 32, reach: 1.25 }, lp2: { su: 7, dmg: 33, reach: 1.3 }, lp3: { su: 11, dmg: 58, reach: 1.4 }, hp: { su: 14, dmg: 80, re: 20, reach: 1.45, stop: 12 }, hp2: { su: 16, dmg: 88, re: 26, reach: 1.45, stop: 14 }, lk: { su: 9, dmg: 38, reach: 1.25 }, lk2: { su: 12, dmg: 50, react: R.GUT, h: 1.1 }, hk: { su: 16, dmg: 86, reach: 1.45, react: R.BLOW, h: 1.15 }, fhp: { su: 24, dmg: 90, reach: 1.45, stop: 15 }, dlp: { su: 7, dmg: 28 }, dhp: { su: 11, dmg: 88, reach: 1.15 }, dlk: { su: 8 }, dhk: { su: 13, dmg: 66 }, th: { dmg: 140, reach: 1.15 }, alp: { su: 6 }, ahp: { su: 11, dmg: 70, reach: 1.25 }, ahk: { su: 11, dmg: 70 } },
     s: [
       { name: 'Arc Cannon', su: 22, ac: 2, re: 26, cd: 95, proj: [[22, 'arc']] },
@@ -123,7 +123,7 @@ export const ROSTER = {
   eira: F({
     name: 'EIRA', title: 'The Frost Reaper', clan: 'Wardens of the Pale', style: 'War scythe', glow: '#9fdcff', color: '#6fb7dc', weapon: 'scythe',
     bio: 'She guarded the last seal alone for a century. Everyone she loved is under the ice, including one who is not dead.', quote: 'Be still. The cold is kinder than I am.',
-    stats: { hp: 975, str: 1.01, spd: 0.99, def: 0.99 }, bulk: 0.94, voice: { pitch: 1.30, type: 'female' }, view: { power: 7, speed: 6, defense: 5, range: 10 },
+    stats: { hp: 975, str: 1.0, spd: 0.99, def: 0.985 }, bulk: 0.94, voice: { pitch: 1.30, type: 'female' }, view: { power: 7, speed: 6, defense: 5, range: 10 },
     n: { lp: { su: 6, reach: 1.2 }, lp2: { su: 6, reach: 1.25 }, lp3: { su: 9, reach: 1.75 }, hp: { su: 13, reach: 2.0, dmg: 66, re: 20 }, hp2: { su: 15, reach: 2.0, dmg: 72 }, lk: { reach: 1.2 }, hk: { su: 14, reach: 1.75 }, fhp: { su: 23, reach: 1.9 }, dhp: { su: 9, reach: 1.35 }, dhk: { su: 12, reach: 1.95 }, ahp: { reach: 1.55, su: 9 } },
     s: [
       { name: 'Glacial Lance', su: 20, ac: 2, re: 25, cd: 150, proj: [[20, 'lance']] },
@@ -136,7 +136,7 @@ export const ROSTER = {
   oyara: F({
     name: 'OYARA', title: 'The Storm Queen', clan: 'Skyborne Throne', style: 'Royal spear', glow: '#ffd84a', color: '#d29a16', weapon: 'spear',
     bio: 'A sovereign who bent her knee once, to save a city. She has been sharpening the spear ever since.', quote: 'Kneel, or be struck down standing. I permit either.',
-    stats: { hp: 980, str: 1.0, spd: 1.07, def: 0.98 }, bulk: 0.96, voice: { pitch: 1.18, type: 'female' }, view: { power: 6, speed: 8, defense: 5, range: 9 },
+    stats: { hp: 980, str: 0.99, spd: 1.07, def: 0.975 }, bulk: 0.96, voice: { pitch: 1.18, type: 'female' }, view: { power: 6, speed: 8, defense: 5, range: 9 },
     n: { lp: { su: 5, reach: 1.35 }, lp2: { su: 6, reach: 1.45 }, lp3: { su: 9, reach: 1.8 }, hp: { su: 12, reach: 2.05, react: R.GUT, h: 1.2 }, hp2: { su: 13, reach: 1.9 }, hk: { reach: 1.5 }, dhp: { reach: 1.3 }, dhk: { su: 11, reach: 1.9 }, fhp: { reach: 1.8 }, ahp: { reach: 1.5 } },
     s: [
       { name: 'Tempest Javelin', su: 16, ac: 2, re: 25, cd: 80, proj: [[16, 'javelin']] },
@@ -149,7 +149,7 @@ export const ROSTER = {
   malvorn: F({
     name: 'MALVORN', title: 'The Dark Emperor', clan: 'The Hollow Throne', style: 'Greatsword and soulfire', glow: '#66ff7a', color: '#1f9d3a', weapon: 'greatsword',
     bio: 'Seven clans could not kill him, so they buried him under a promise. Promises rot.', quote: 'You are standing in my shadow. You always were.',
-    stats: { hp: 1060, str: 1.0, spd: 0.92, def: 0.99 }, bulk: 1.08, voice: { pitch: 0.62, type: 'male' }, view: { power: 9, speed: 4, defense: 8, range: 9 },
+    stats: { hp: 1060, str: 0.98, spd: 0.92, def: 0.98 }, bulk: 1.08, voice: { pitch: 0.62, type: 'male' }, view: { power: 9, speed: 4, defense: 8, range: 9 },
     n: { lp: { su: 7, reach: 1.15, dmg: 30 }, lp2: { su: 7, reach: 1.2, dmg: 30 }, lp3: { su: 11, reach: 1.75, dmg: 54 }, hp: { su: 14, reach: 1.95, dmg: 76, re: 21, stop: 12 }, hp2: { su: 16, reach: 1.95, dmg: 82, re: 25, stop: 13 }, lk: { su: 8 }, hk: { su: 15, reach: 1.4, h: 1.15, dmg: 80 }, fhp: { su: 24, reach: 1.9, dmg: 86, stop: 14 }, dhp: { su: 10, reach: 1.45, dmg: 80 }, dhk: { su: 13, reach: 1.8 }, ahp: { su: 10, reach: 1.5, dmg: 66 } },
     s: [
       { name: 'Soulfire Orb', su: 19, ac: 2, re: 25, cd: 130, proj: [[19, 'soulorb']] },

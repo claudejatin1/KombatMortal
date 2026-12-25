@@ -6,7 +6,7 @@
 import { Match } from './CombatSystem.js';
 import { DT } from './CharacterController.js';
 
-export const SNAP_EVERY = 30, INPUT_DELAY = 2, MAX_AHEAD = 32, PROTOCOL = 3;
+export const SNAP_EVERY = 30, INPUT_DELAY = 2, MAX_AHEAD = 32, PROTOCOL = 4;
 // shown the moment they are predicted; everything else waits for the server's word
 const FAST = new Set(['move', 'hit', 'block', 'parry', 'armor', 'counter', 'dash', 'jump', 'land', 'proj', 'projend', 'clash', 'tp', 'tpin', 'bounce', 'fall', 'grab', 'tech', 'comboend', 'ultstart', 'dizzy']);
 
