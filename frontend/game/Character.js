@@ -11,8 +11,13 @@ import { ROSTER } from './data/fighters.js';
 const CH = new URL('../assets/characters/', import.meta.url).href;
 const texCache = new Map();
 export const SKINS = { // alternate outfits: [gear tint multiplier, glow colour, name]
-  default: { name: 'Original', tint: [1, 1, 1], glow: null }, ash: { name: 'Ashen', tint: [.62, .62, .66], glow: '#ff9a4a', sat: .25 }, royal: { name: 'Royal', tint: [.75, .62, 1.25], glow: '#d08aff', sat: 1.0 }, blood: { name: 'Bloodsworn', tint: [1.5, .55, .5], glow: '#ff2a2a', sat: .8 }, jade: { name: 'Jade', tint: [.6, 1.2, .82], glow: '#4affb0', sat: .9 }, void: { name: 'Void', tint: [.32, .34, .42], glow: '#7a5cff', sat: .4 }, gold: { name: 'Gilded', tint: [1.6, 1.25, .62], glow: '#ffd25a', sat: .9 },
+  default: { name: 'Original', tint: [1, 1, 1], glow: null }, ash: { name: 'Ashen', tint: [.62, .62, .66], glow: '#ff9a4a', sat: .25, hair: [.95, .92, .9, .2] }, royal: { name: 'Royal', tint: [.75, .62, 1.25], glow: '#d08aff', sat: 1.0 }, blood: { name: 'Bloodsworn', tint: [1.5, .55, .5], glow: '#ff2a2a', sat: .8 }, jade: { name: 'Jade', tint: [.6, 1.2, .82], glow: '#4affb0', sat: .9 }, void: { name: 'Void', tint: [.32, .34, .42], glow: '#7a5cff', sat: .4, hair: [.34, .32, .46, .25] }, gold: { name: 'Gilded', tint: [1.6, 1.25, .62], glow: '#ffd25a', sat: .9 },
 };
+
+export const NPC = { // story-only looks, never offered to players: hair and body are [r, g, b, saturation]
+  hollow: { name: 'Hollow', tint: [.32, .34, .42], sat: .4, glow: '#7a5cff', hair: [.55, .57, .68, .05], body: [.62, .70, .86, .28] }, veil: { name: 'Veil', tint: [.52, .46, .70], sat: .35, glow: '#b07aff', hair: [.30, .28, .38, .2], body: [.92, .90, 1, .8] }, warden: { name: 'Warden', tint: [.95, .66, .46], sat: .5, glow: '#ff8a4a', hair: [.22, .20, .20, .2], body: [.74, .66, .62, .8] }, guard: { name: 'Guard', tint: [.66, .82, 1.1], sat: .3, glow: '#9adfff', hair: [2.6, 2.8, 3.2, .0], body: [.80, .92, 1.08, .5] },
+};
+export const lookOf = (k) => SKINS[k] || NPC[k] || SKINS.default;
 
 export class Character {
   /** @param q quality object: { lod, texSize, cloth, morphs, detail } */
@@ -23,7 +28,7 @@ export class Character {
   }
   static dropTextures(keep = []) { for (const [k, p] of texCache) if (!keep.some((id) => k.startsWith(id + '@'))) { texCache.delete(k); p.then((a) => a.forEach((t) => t.dispose())).catch(() => {}); } }
   constructor(id, d, tex, q, o) {
-    this.id = id; this.def = ROSTER[id]; this.data = d; this.meta = d.meta; this.group = new THREE.Group(); this.skinId = o.skin || 'default'; const sk = SKINS[this.skinId] || SKINS.default; this.glow = new THREE.Color(sk.glow || this.def.glow); this.u = Mat.fighterUniforms(this.glow); this.uGearTint = { value: new THREE.Vector4(...sk.tint, sk.sat ?? 1) };
+    this.id = id; this.def = ROSTER[id]; this.data = d; this.meta = d.meta; this.group = new THREE.Group(); this.skinId = o.skin || 'default'; const sk = lookOf(this.skinId); this.glow = new THREE.Color(sk.glow || this.def.glow); this.u = Mat.fighterUniforms(this.glow); this.uGearTint = { value: new THREE.Vector4(...sk.tint, sk.sat ?? 1) }; if (sk.hair) this.u.uHair.value.set(...sk.hair); if (sk.body) this.u.uBody.value.set(...sk.body);
     const { root, skeleton, byName } = buildSkeleton(d.bones); this.skeleton = skeleton; this.bones = skeleton.bones; this.byName = byName; this.group.add(root); this.root = root;
     const dyn = new Set(d.meta.dyn.flatMap((x) => x.chains.flatMap((c) => c.b))); this.rig = new Rig(d.bones.map((b) => ({ ...b, d: dyn.has(b.n) })), d.meta); this.cloth = new ClothSim(this.rig, d.meta.dyn);
     const full = q.detail !== 0; this.mats = { skin: Mat.skinMaterial({ map: tex.skin, normalMap: q.detail ? tex.normal : null }, this.u, { full }), eye: Mat.eyeMaterial(tex.eye, this.u), gear: Mat.gearMaterial(tex.lib, this.u, { full, tint: this.uGearTint }), hair: Mat.hairMaterial(tex.hair, this.u, { a2c: q.a2c }) }; this.meshes = [];

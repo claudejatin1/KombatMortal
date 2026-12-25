@@ -1,11 +1,12 @@
 // Online play in the browser: connection, lobby and room screens, the predicted match, reconnecting and results.
 import { RollbackClient, PROTOCOL, packInput, unpack, B } from './NetCore.js';
+import { PH } from './CombatSystem.js';
 import { ROSTER, IDS } from './data/fighters.js';
 import { ARENAS, ARENA_IDS } from './data/arenas.js';
 import { SKINS } from './Character.js';
-import { h, UI } from './HUD.js';
+import { h, UI, nice } from './HUD.js';
 
-const cap = (s) => s[0] + s.slice(1).toLowerCase(), nameOf = (id) => cap(ROSTER[id].name), KEY = 'dreadoath.net';
+const cap = nice, nameOf = (id) => cap(ROSTER[id].name), KEY = 'dreadoath.net';
 const store = { get() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch { /* private mode */ } } };
 
 /** lets the engine draw the predicted match exactly as it draws a local one */
@@ -64,7 +65,7 @@ export class MultiplayerManager {
   async begin(m) {
     const { app } = this, E = app.engine; this.over(null); this.you = m.you; this.names = m.names; const same = m.resume && this.cfg && JSON.stringify(this.cfg) === JSON.stringify(m.cfg) && this.driver; this.cfg = m.cfg; app.ui.dlg.slice().forEach((d) => d.back?.()); if (same) { this.send({ t: 'loaded' }); return; } this.state = 'loading'; this.inMatch = true; this.drawResult = this.drawRoom = null; app.audio.music(null, .8); const f = m.cfg.chars.map((id, i) => ({ id, skin: m.skins[i], name: m.names[i], tag: i === m.you ? 'You' : 'Opponent' }));
     try { await app.ui.versus(f[0], f[1], m.arena, (p) => E.loadStage(m.arena, f.map(({ id, skin }) => ({ id, skin })), { progress: p }), { line: ARENAS[m.arena].name }); } catch (e) { console.error(e); this.quit('Loading the fight failed.'); return; } if (this.state !== 'loading') return; this.core = new RollbackClient(m.cfg, m.you, (k, v) => { if (this.ws?.readyState === 1) this.ws.send(packInput(k, v)); }); this.driver = new NetDriver(this.core, () => (app.ui.cur || app.ui.dlg.length ? 0 : app.input.read(0))); app.input.players = 1; app.input.clear(); app.touch.setMode('solo'); E.localIdx = [m.you]; E.attach(this.driver); const A = ARENAS[m.arena]; app.audio.music(A.music); app.audio.ambience(A.ambience);
-    app.hud.setup({ ids: m.cfg.chars, skins: m.skins, names: m.names.map((n, i) => n || nameOf(m.cfg.chars[i])), tags: m.cfg.chars.map(nameOf), glows: f.map((x) => SKINS[x.skin]?.glow || ROSTER[x.id].glow), rounds: m.cfg.rounds, local: m.you, online: true }); app.touch.show(app.touchOn); this.offEv?.(); this.offEv = E.on((e, M) => { if (M === this.core?.M) app.hud.event(e, M); }); E.onFrame = (dt, M) => { app.hud.update(M, dt); app.touch.ready(0, M.p[m.you].meter >= 300); app.hud.network({ q: this.quality(), ping: this.rtt, text: this.core.stalled ? 'Waiting for connection' : '' }); }; this.waitMsg = (t) => app.hud.announce('READY', 'round', 4000, t); this.send({ t: 'loaded' });
+    app.hud.setup({ ids: m.cfg.chars, skins: m.skins, names: m.names.map((n, i) => n || nameOf(m.cfg.chars[i])), tags: m.cfg.chars.map(nameOf), glows: f.map((x) => SKINS[x.skin]?.glow || ROSTER[x.id].glow), rounds: m.cfg.rounds, local: m.you, online: true }); app.touch.show(app.touchOn); this.offEv?.(); this.offEv = E.on((e, M) => { if (M === this.core?.M) app.hud.event(e, M); }); E.onFrame = (dt, M) => { app.hud.update(M, dt); app.touch.ready(0, M.p[m.you].meter >= 300); app.touch.dim(M.cine >= 0 || M.ph === PH.INTRO || M.ph === PH.KO || M.ph === PH.OVER, M.ph === PH.INTRO); app.hud.network({ q: this.quality(), ping: this.rtt, text: this.core.stalled ? 'Waiting for connection' : '' }); }; this.waitMsg = (t) => app.hud.announce('READY', 'round', 4000, t); this.send({ t: 'loaded' });
   }
   go(m) { const c = this.core; if (!c) return; this.over(null); clearInterval(this.hi); this.state = 'fight'; c.reset(m.tick, m.snap); clearTimeout(this.gt); this.driver.running = false; const lead = Math.max(0, m.delay - this.rtt - Math.min(120, this.jit * 3) - 55); this.gt = setTimeout(() => { this.driver.running = true; }, lead); this.app.hud.big.className = 'big'; if (m.tick) this.app.ui.toast('The fight continues'); }
   finish(m) {

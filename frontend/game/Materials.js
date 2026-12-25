@@ -49,12 +49,14 @@ export function fighterUniforms(glow = '#ffffff') {
   return {
     uGlow: { value: new THREE.Color(glow) }, uGlowPow: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) },
     uFx: { value: new THREE.Vector4(0, 0, 0, 0) },          // dissolve, freeze, burn, shadow-form
+    uBody: { value: new THREE.Vector4(1, 1, 1, 1) }, uHair: { value: new THREE.Vector4(1, 1, 1, 1) },  // rgb multiplier, saturation
     uTime: { value: 0 }, uRim: { value: new THREE.Color(0.35, 0.42, 0.55) }, uRimPow: { value: 1 }, uWet: { value: 0 },
   };
 }
 const FX_PARS = `
-uniform vec3 uFill; uniform vec3 uFillDir; uniform vec3 uGlow; uniform float uGlowPow; uniform vec3 uFlash; uniform vec4 uFx; uniform float uTime; uniform vec3 uRim; uniform float uRimPow; uniform float uWet;
+uniform vec3 uFill; uniform vec3 uFillDir; uniform vec3 uGlow; uniform float uGlowPow; uniform vec3 uFlash; uniform vec4 uFx; uniform float uTime; uniform vec3 uRim; uniform float uRimPow; uniform float uWet; uniform vec4 uBody; uniform vec4 uHair;
 varying vec3 vLocal;
+vec3 dye( vec3 c, vec4 t ) { return mix( vec3( dot( c, vec3( 0.32, 0.54, 0.14 ) ) ), c, t.w ) * t.rgb; }
 float hash3( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float vnoise( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
  return mix( mix( mix( hash3( i ), hash3( i + vec3( 1, 0, 0 ) ), f.x ), mix( hash3( i + vec3( 0, 1, 0 ) ), hash3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
@@ -64,7 +66,7 @@ float vnoise( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 
 const FX_APPLY = `
  { vec3 fxV = normalize( vViewPosition ); float fr = pow( 1.0 - saturate( dot( fxV, normal ) ), 3.0 );
  outgoingLight += diffuseColor.rgb * uFill * ( 0.30 + 0.70 * saturate( dot( normal, uFillDir ) * 0.65 + 0.35 ) ) * vTint.a;
- outgoingLight += uRim * uRimPow * fr * FX_RIM * smoothstep( -0.35, 0.6, normal.y + 0.25 * abs( normal.x ) );
+ outgoingLight += uRim * uRimPow * fr * FX_RIM * smoothstep( -0.35, 0.6, normal.y + 0.25 * abs( normal.x ) ) * smoothstep( 0.12, 0.5, vTint.a );
  #ifdef FX_FULL
  if ( uFx.y > 0.0 ) { float ic = vnoise( vLocal * 14.0 ) * 0.6 + vnoise( vLocal * 43.0 ) * 0.4; float k = smoothstep( 1.0 - uFx.y, 1.15 - uFx.y, ic + 0.15 ); outgoingLight = mix( outgoingLight, vec3( 0.32, 0.58, 0.78 ) * ( 0.35 + dot( outgoingLight, vec3( 0.6 ) ) ) + vec3( 0.7, 0.9, 1.0 ) * fr * 1.6, k * 0.85 ); }
  if ( uFx.z > 0.0 ) { float bn = vnoise( vLocal * 11.0 + vec3( 0.0, - uTime * 2.4, 0.0 ) ) * vnoise( vLocal * 27.0 + vec3( 0.0, - uTime * 4.0, 0.0 ) ); outgoingLight += vec3( 3.2, 0.85, 0.12 ) * smoothstep( 0.22, 0.6, bn ) * uFx.z; }
@@ -85,7 +87,7 @@ const AO_APPLY = `
  float bakedAO = vTint.a; float aoI = bakedAO * bakedAO;
  reflectedLight.indirectDiffuse *= computeMultiBounceOcclusion( aoI, material.diffuseContribution );
  reflectedLight.indirectSpecular *= computeSpecularOcclusion( saturate( dot( geometryNormal, geometryViewDir ) ), aoI, material.roughness );
- float aoD = mix( 1.0, bakedAO, 0.55 ); reflectedLight.directDiffuse *= aoD; reflectedLight.directSpecular = min( reflectedLight.directSpecular * aoD, vec3( 3.2 ) );
+ float aoD = mix( 1.0, bakedAO, 0.55 ) * smoothstep( 0.0, 0.26, bakedAO ); reflectedLight.directDiffuse *= aoD; reflectedLight.directSpecular = min( reflectedLight.directSpecular * aoD, vec3( 3.2 ) );
 `;
 const TINT_V = ['#include <common>', '#include <common>\nattribute vec4 tint; attribute vec4 gear; varying vec4 vTint; varying vec4 vGear;'];
 const TINT_V2 = ['#include <begin_vertex>', '#include <begin_vertex>\n vTint = vec4( tint.rgb * tint.rgb, tint.a ); vGear = vec4( gear.x, gear.yzw / 255.0 );'];
@@ -107,7 +109,8 @@ export function skinMaterial({ map, normalMap, detail = true }, u, q = {}) {
        vec4 skinT = texture2D( map, vMapUv ); diffuseColor.rgb *= skinT.rgb; float skinSpec = skinT.a;
       #else
        float skinSpec = 0.5; diffuseColor.rgb *= vTint.rgb;
-      #endif`);
+      #endif
+      diffuseColor.rgb = dye( diffuseColor.rgb, uBody );`);
     // alpha of the skin map: 0..0.5 = glow mask for tattoos/veins, 0.5..1 = oiliness
     s.fragmentShader = rep(s.fragmentShader, '#include <roughnessmap_fragment>', `float skinGlow = saturate( 1.0 - skinSpec * 2.0 ); float skinOil = saturate( skinSpec * 2.0 - 1.0 ); float roughnessFactor = mix( 0.72, 0.36, skinOil ) - uWet * 0.18;`);
     s.fragmentShader = rep(s.fragmentShader, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += uGlow * skinGlow * uGlowPow * ( 1.6 + 0.5 * sin( uTime * 2.6 + vLocal.y * 7.0 ) );');
@@ -162,7 +165,7 @@ export function hairMaterial(map, u, q = {}) {
     s.vertexShader = rep(rep(s.vertexShader, ...TINT_V), ...TINT_V2);
     s.fragmentShader = rep(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec4 vTint; varying vec4 vGear;');
     patchCommon(s, u, 0.5);
-    s.fragmentShader = rep(s.fragmentShader, '#include <map_fragment>', 'vec4 hairT = texture2D( map, vMapUv ); diffuseColor.a = hairT.a; diffuseColor.rgb *= vTint.rgb * ( 0.10 + 1.5 * hairT.r * hairT.r );');
+    s.fragmentShader = rep(s.fragmentShader, '#include <map_fragment>', 'vec4 hairT = texture2D( map, vMapUv ); diffuseColor.a = hairT.a; diffuseColor.rgb *= dye( vTint.rgb, uHair ) * ( 0.10 + 1.5 * hairT.r * hairT.r );');
     // two shifted anisotropic lobes along the strand (Kajiya-Kay style) instead of the isotropic highlight
     s.fragmentShader = rep(s.fragmentShader, '#include <lights_physical_pars_fragment>', C.lights_physical_pars_fragment
       .replace('reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;', `vec3 hT = normalize( hairTangent + geometryNormal * ( hairShift - 0.5 ) * 0.5 ); vec3 hH = normalize( directLight.direction + geometryViewDir ); float tH = dot( hT, hH ); float sT = sqrt( max( 0.0, 1.0 - tH * tH ) );
@@ -179,8 +182,9 @@ export function hairMaterial(map, u, q = {}) {
 // ---- shared texture library --------------------------------------------------------------------------------
 const loadImage = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + url)); i.src = url; });
 export async function loadGearLibrary(base, size = 512, anisotropy = 4) {
-  const [info, a, b, m] = await Promise.all([fetch(base + 'gear.json').then((r) => r.json()), loadImage(base + 'gear_albedo.webp'), loadImage(base + 'gear_surface.jpg'), loadImage(base + 'gear_mask.webp')]);
-  const n = info.layers.length, S = info.size, c = document.createElement('canvas'); c.width = c.height = size;
+  const half = size <= 256, d = half ? base + 's/' : base; // half-size sheets for lower texture settings
+  const [info, a, b, m] = await Promise.all([fetch(base + 'gear.json').then((r) => r.json()), loadImage(d + 'gear_albedo.webp'), loadImage(d + 'gear_surface.jpg'), loadImage(d + 'gear_mask.webp')]);
+  const n = info.layers.length, S = half ? info.size / 2 : info.size, c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d', { willReadFrequently: true }), A = new Uint8Array(size * size * 4 * n), B = new Uint8Array(size * size * 4 * n), L = size * size * 4;
   x.imageSmoothingQuality = 'high';
   for (let i = 0; i < n; i++) {

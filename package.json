@@ -1,6 +1,16 @@
 {
   "name": "dreadoath",
   "version": "1.0.0",
+  "description": "DREADOATH: The Last Warrior. An original cinematic 3D fighting game for phone and desktop browsers, with real-time online duels.",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "node --test --test-force-exit tests/combat.test.mjs tests/net.test.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "UNLICENSED"
 }

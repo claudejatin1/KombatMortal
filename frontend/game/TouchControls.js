@@ -27,7 +27,7 @@ export class TouchControls {
   buzz(ms) { if (this.s.get('haptics')) try { navigator.vibrate?.(ms); } catch { /* unsupported */ } }
   hit(x, y, slack = 1.28) { let best = null, bd = 1e9; for (const S of this.sets) for (const k in S.b) { const b = S.b[k]; if (k === 'stick' || (k === 'ul' && !this.full[S.i] && !this.edit)) continue; const d = Math.hypot(x - b.cx, y - b.cy) / b.R; if (d < slack && d < bd) { bd = d; best = [S, b]; } } return best; }
   start(e) {
-    e.preventDefault(); const x = e.clientX, y = e.clientY; if (this.edit) return this.editStart(e); try { this.el.setPointerCapture(e.pointerId); } catch { /* synthetic */ } const h = this.hit(x, y); if (h) { this.ptr.set(e.pointerId, { S: h[0], b: h[1] }); this.press(h[1], true); this.sync(); return; }
+    e.preventDefault(); const x = e.clientX, y = e.clientY; if (this.edit) return this.editStart(e); try { this.el.setPointerCapture(e.pointerId); } catch { /* synthetic */ } const h = this.hit(x, y); if (this.tapAny && !h) this.q[0].push(I.LP, 0); if (h) { this.ptr.set(e.pointerId, { S: h[0], b: h[1] }); this.press(h[1], true); this.sync(); return; }
     for (const S of this.sets) { const b = S.b.stick, W = this.el.clientWidth, H = this.el.clientHeight, float = this.s.get('touch').stick !== 'fixed' && this.mode !== 'dual', near = Math.hypot(x - b.ox, y - b.oy) < b.R * 1.7, zone = b.side === 'l' ? x < W * .45 && y > H * .30 : false; if (near || (float && zone)) { if ([...this.ptr.values()].some((p) => p.S === S && p.stick)) continue; if (float) { b.cx = near ? b.ox * .4 + x * .6 : x; b.cy = near ? b.oy * .4 + y * .6 : Math.min(H - b.R * .7, y); b.el.style.transform = `translate(${b.cx - b.R}px,${b.cy - b.R}px)`; } b.el.classList.add('held'); this.ptr.set(e.pointerId, { S, b, stick: true, t: performance.now(), dir: 0 }); this.steer(this.ptr.get(e.pointerId), x, y); this.buzz(6); return; } }
   }
   move(e) { if (this.edit) return this.editMove(e); const p = this.ptr.get(e.pointerId); if (!p) return; e.preventDefault(); const L = e.getCoalescedEvents?.() || [], q = L.length ? L[L.length - 1] : e; if (p.stick) { this.steer(p, q.clientX, q.clientY); return; } const h = this.hit(q.clientX, q.clientY, 1.05); if (h && h[1] !== p.b) { this.press(p.b, false); p.b = h[1]; p.S = h[0]; this.press(p.b, true); this.sync(); } }
@@ -39,6 +39,8 @@ export class TouchControls {
   }
   sync() { this.v = [0, 0]; for (const p of this.ptr.values()) this.v[p.S.i] |= p.stick ? p.dir : BTN[p.b.k][0]; }
   read(i) { const q = this.q[i]; if (q.length) { const v = q.shift(); return (this.v[i] & ~(I.L | I.R)) | v; } return this.v[i] || 0; }
+  /** fade the controls while a cinematic plays */
+  dim(on, tapAny = false) { this.tapAny = tapAny; if (this.dimmed !== on) { this.dimmed = on; this.el.classList.toggle('dimmed', on); } }
   ready(i, on) { if (this.full[i] !== on) { this.full[i] = on; this.sets[i]?.b.ul?.el.classList.toggle('ready', on); } }
   clear() { for (const p of this.ptr.values()) p.b.el.classList.remove('held'); this.ptr.clear(); this.v = [0, 0]; this.q = [[], []]; this.sets.forEach((S) => { if (S.nub) S.nub.style.transform = ''; }); }
   // ---- layout editor: drag to move, pinch or use the slider to resize one control ---------------------------------------

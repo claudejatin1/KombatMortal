@@ -1,0 +1,10 @@
+# One free Node service that serves the game and hosts online matches.
+services:
+  - type: web
+    name: dreadoath
+    runtime: node
+    plan: free
+    region: singapore        # closest to India; other choices: frankfurt, virginia, ohio, oregon
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
