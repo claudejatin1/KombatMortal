@@ -1,5 +1,6 @@
 // The six battlegrounds. Each entry holds its light rig, fog, colour grade and a build() that composes the scene.
 import * as THREE from '../../vendor/three.module.min.js';
+import { finish } from '../Materials.js';
 
 const hdr = (c, k) => new THREE.Color(c).multiplyScalar(k);
 const neon = (c, k = 3, o = {}) => { const m = new THREE.MeshBasicMaterial({ color: hdr(c, k), side: THREE.DoubleSide, ...o }); m.userData.keep = true; return m; };
@@ -8,7 +9,7 @@ const VS = 'varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = 
 /** unlit animated shader surface (screens, auroras, moon ...) */
 function fx(b, geo, frag, uniforms = {}, o = {}) {
   const u = { t: { value: 0 } }; for (const k in uniforms) { const v = uniforms[k]; u[k] = { value: typeof v === 'string' ? new THREE.Color(v) : v }; }
-  const m = new THREE.ShaderMaterial({ vertexShader: o.vs || VS, fragmentShader: `varying vec2 vUv; varying vec3 vW; uniform float t; ${Object.keys(uniforms).map((k) => `uniform ${typeof uniforms[k] === 'number' ? 'float' : 'vec3'} ${k};`).join(' ')} ${NOISE} ${frag}`, uniforms: u, transparent: o.opaque ? false : true, depthWrite: !!o.opaque, side: THREE.DoubleSide, blending: o.opaque ? THREE.NoBlending : o.normal ? THREE.NormalBlending : THREE.AdditiveBlending });
+  const m = finish(new THREE.ShaderMaterial({ vertexShader: o.vs || VS, fragmentShader: `varying vec2 vUv; varying vec3 vW; uniform float t; ${Object.keys(uniforms).map((k) => `uniform ${typeof uniforms[k] === 'number' ? 'float' : 'vec3'} ${k};`).join(' ')} ${NOISE} ${frag}`, uniforms: u, transparent: o.opaque ? false : true, depthWrite: !!o.opaque, side: THREE.DoubleSide, blending: o.opaque ? THREE.NoBlending : o.normal ? THREE.NormalBlending : THREE.AdditiveBlending }));
   const q = new THREE.Mesh(geo, m); q.position.set(...(o.at || [0, 0, 0])); if (o.rot) q.rotation.set(...o.rot); if (o.scale) q.scale.set(...[].concat(o.scale)); q.renderOrder = o.order ?? 3; q.frustumCulled = false; if (o.mirror) q.layers.enable(1); b.scene.add(q); b.anim.push((t) => { u.t.value = t; o.tick?.(q, t); }); return q;
 }
 const floor = (b, mat, tile, w = 76, d = 66, z = -22, y = 0, o = {}) => { const g = new THREE.PlaneGeometry(w, d, 1, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (p.getX(i) + (o.ox || 0)) * tile, (p.getZ(i) + z) * tile); b.put(mat, g, 0, y, z, o); };

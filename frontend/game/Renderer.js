@@ -1,7 +1,7 @@
 // Rendering: internal resolution control, shadows, reflections and the HDR post-processing chain.
 // Rendering resolution is independent of the CSS size: the canvas always fills the screen.
 import * as THREE from '../vendor/three.module.min.js';
-import { fogUniforms } from './Materials.js';
+import { fogUniforms, gradeU } from './Materials.js';
 
 const TONE = `
 uniform vec3 uLift, uGain; uniform vec4 uGrade; // exposure, contrast, saturation, warmth
@@ -10,7 +10,6 @@ vec3 film( vec3 c ) { c *= uGrade.x; c *= vec3( 1.0 + uGrade.w, 1.0, 1.0 - uGrad
  float l = dot( a, vec3( 0.2126, 0.7152, 0.0722 ) ); a = mix( vec3( l ), a, uGrade.z ); a = clamp( a, 0.0, 1.0 ); a = mix( a, a * a * ( 3.0 - 2.0 * a ), uGrade.y ); return clamp( a * uGain + uLift * ( 1.0 - a ), 0.0, 1.0 ); }
 vec3 toSRGB( vec3 c ) { return mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0 ) ), vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) ); }
 `;
-const gradeU = { uLift: { value: new THREE.Color(0, 0, 0) }, uGain: { value: new THREE.Color(1, 1, 1) }, uGrade: { value: new THREE.Vector4(1, 0.35, 1.05, 0) } };
 // direct-to-screen mode (no post) uses the same curve through three's custom tone-mapping hook
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, TONE + '\nvec3 CustomToneMapping( vec3 color ) { return film( color * toneMappingExposure ); }');
 const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
@@ -78,4 +77,3 @@ export class Renderer {
   stats() { const i = this.r.info.render; this.calls = i.calls; this.tris = i.triangles; }
   get label() { return `${this.size.x}x${this.size.y}`; }
 }
-export { gradeU };

@@ -7,6 +7,10 @@ export const fogUniforms = {
   uFogTint: { value: new THREE.Color(0, 0, 0) },            // in-scattering colour towards uFogDir
   uFogDir: { value: new THREE.Vector3(0, 0.2, -1).normalize() },
 };
+// colour grade shared by the post-processing pass and by direct-to-screen rendering (LOW preset)
+export const gradeU = { uLift: { value: new THREE.Color(0, 0, 0) }, uGain: { value: new THREE.Color(1, 1, 1) }, uGrade: { value: new THREE.Vector4(1, 0.35, 1.05, 0) } };
+/** lets a hand-written shader tone-map itself when there is no post-processing pass to do it */
+export function finish(m) { m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'); Object.assign(m.uniforms, gradeU); return m; }
 // soft frontal light that only touches fighters, so faces stay readable in dark arenas
 export const stageLight = { uFill: { value: new THREE.Color(0.30, 0.30, 0.34) }, uFillDir: { value: new THREE.Vector3(0.3, 0.45, 0.85).normalize() } };
 const C = THREE.ShaderChunk;
@@ -34,7 +38,7 @@ vec3 applyFog( vec3 c ) {
 #endif`;
 C.fog_fragment = '';
 C.opaque_fragment = C.opaque_fragment + `\n#if defined( USE_FOG ) && ! defined( NO_FOG )\n gl_FragColor.rgb = applyFog( gl_FragColor.rgb );\n#endif\n`;
-export function withFog(shader) { Object.assign(shader.uniforms, fogUniforms); }
+export function withFog(shader) { Object.assign(shader.uniforms, fogUniforms, gradeU); }
 const stdCompile = THREE.Material.prototype.onBeforeCompile;
 THREE.Material.prototype.onBeforeCompile = function (s, r) { withFog(s); stdCompile?.call(this, s, r); };
 
@@ -70,7 +74,7 @@ const FX_APPLY = `
  outgoingLight += uFlash; }
 `;
 function patchCommon(s, u, rim) {
-  Object.assign(s.uniforms, fogUniforms, stageLight, u);
+  Object.assign(s.uniforms, fogUniforms, stageLight, gradeU, u);
   s.vertexShader = rep(s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vLocal;');
   s.vertexShader = rep(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\n vLocal = position;');
   s.fragmentShader = rep(s.fragmentShader, '#include <common>', `#include <common>\n#define FX_RIM ${rim.toFixed(2)}\n${FX_PARS}`);
